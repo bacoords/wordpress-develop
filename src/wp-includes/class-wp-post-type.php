@@ -247,6 +247,16 @@ final class WP_Post_Type {
 	public $has_archive = false;
 
 	/**
+	 * Whether there should be post type singles.
+	 *
+	 * Will generate the proper rewrite rules if $rewrite is enabled. Default true.
+	 *
+	 * @since 6.9.0
+	 * @var bool $has_single
+	 */
+	public $has_single = true;
+
+	/**
 	 * Sets the query_var key for this post type.
 	 *
 	 * Defaults to $post_type key. If false, a post type cannot be loaded at `?{query_var}={post_slug}`.
@@ -546,6 +556,7 @@ final class WP_Post_Type {
 			'register_meta_box_cb'            => null,
 			'taxonomies'                      => array(),
 			'has_archive'                     => false,
+			'has_single'                      => true,
 			'rewrite'                         => true,
 			'query_var'                       => true,
 			'can_export'                      => true,
@@ -716,10 +727,12 @@ final class WP_Post_Type {
 		}
 
 		if ( false !== $this->rewrite && ( is_admin() || get_option( 'permalink_structure' ) ) ) {
-			if ( $this->hierarchical ) {
-				add_rewrite_tag( "%$this->name%", '(.+?)', $this->query_var ? "{$this->query_var}=" : "post_type=$this->name&pagename=" );
-			} else {
-				add_rewrite_tag( "%$this->name%", '([^/]+)', $this->query_var ? "{$this->query_var}=" : "post_type=$this->name&name=" );
+			if ( $this->has_single ) {
+				if ( $this->hierarchical ) {
+					add_rewrite_tag( "%$this->name%", '(.+?)', $this->query_var ? "{$this->query_var}=" : "post_type=$this->name&pagename=" );
+				} else {
+					add_rewrite_tag( "%$this->name%", '([^/]+)', $this->query_var ? "{$this->query_var}=" : "post_type=$this->name&name=" );
+				}
 			}
 
 			if ( $this->has_archive ) {

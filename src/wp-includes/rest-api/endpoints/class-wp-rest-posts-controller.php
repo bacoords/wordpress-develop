@@ -669,7 +669,8 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		$data     = $this->prepare_item_for_response( $post, $request );
 		$response = rest_ensure_response( $data );
 
-		if ( is_post_type_viewable( get_post_type_object( $post->post_type ) ) ) {
+		$post_type_object = get_post_type_object( $post->post_type );
+		if ( is_post_type_viewable( $post_type_object ) && $post_type_object->has_single ) {
 			$response->link_header( 'alternate', get_permalink( $post->ID ), array( 'type' => 'text/html' ) );
 		}
 
@@ -2115,7 +2116,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		}
 
 		$post_type_obj = get_post_type_object( $post->post_type );
-		if ( is_post_type_viewable( $post_type_obj ) && $post_type_obj->public ) {
+		if ( is_post_type_viewable( $post_type_obj ) && $post_type_obj->public && $post_type_obj->has_single ) {
 			$permalink_template_requested = rest_is_field_included( 'permalink_template', $fields );
 			$generated_slug_requested     = rest_is_field_included( 'generated_slug', $fields );
 
@@ -2507,7 +2508,7 @@ class WP_REST_Posts_Controller extends WP_REST_Controller {
 		);
 
 		$post_type_obj = get_post_type_object( $this->post_type );
-		if ( is_post_type_viewable( $post_type_obj ) && $post_type_obj->public ) {
+		if ( is_post_type_viewable( $post_type_obj ) && $post_type_obj->public && $post_type_obj->has_single ) {
 			$schema['properties']['permalink_template'] = array(
 				'description' => __( 'Permalink template for the post.' ),
 				'type'        => 'string',

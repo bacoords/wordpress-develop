@@ -319,7 +319,7 @@ function get_permalink( $post = 0, $leavename = false ) {
  * @param int|WP_Post $post      Optional. Post ID or post object. Default is the global `$post`.
  * @param bool        $leavename Optional. Whether to keep post name. Default false.
  * @param bool        $sample    Optional. Is it a sample permalink. Default false.
- * @return string|false The post permalink URL. False if the post does not exist.
+ * @return string|false The post permalink URL. False if the post does not exist or has no single.
  */
 function get_post_permalink( $post = 0, $leavename = false, $sample = false ) {
 	global $wp_rewrite;
@@ -332,11 +332,15 @@ function get_post_permalink( $post = 0, $leavename = false, $sample = false ) {
 
 	$post_link = $wp_rewrite->get_extra_permastruct( $post->post_type );
 
-	$slug = $post->post_name;
-
 	$force_plain_link = wp_force_plain_post_permalink( $post );
 
 	$post_type = get_post_type_object( $post->post_type );
+
+	if ( ! $post_type->has_single ) {
+		return false;
+	}
+
+	$slug = $post->post_name;
 
 	if ( $post_type->hierarchical ) {
 		$slug = get_page_uri( $post );
@@ -1413,7 +1417,7 @@ function get_preview_post_link( $post = null, $query_args = array(), $preview_li
 	}
 
 	$post_type_object = get_post_type_object( $post->post_type );
-	if ( is_post_type_viewable( $post_type_object ) ) {
+	if ( is_post_type_viewable( $post_type_object ) && $post_type_object->has_single ) {
 		if ( ! $preview_link ) {
 			$preview_link = set_url_scheme( get_permalink( $post ) );
 		}
@@ -4186,6 +4190,10 @@ function wp_get_shortlink( $id = 0, $context = 'post', $allow_slugs = true ) {
 	// Return `?p=` link for all public post types.
 	if ( ! empty( $post_id ) ) {
 		$post_type = get_post_type_object( $post->post_type );
+
+		if ( false === $post_type->has_single ) {
+			return '';
+		}
 
 		if ( 'page' === $post->post_type
 			&& 'page' === get_option( 'show_on_front' ) && (int) get_option( 'page_on_front' ) === $post->ID

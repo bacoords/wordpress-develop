@@ -1580,7 +1580,7 @@ class WP_Posts_List_Table extends WP_List_Table {
 			}
 		}
 
-		if ( is_post_type_viewable( $post_type_object ) ) {
+		if ( is_post_type_viewable( $post_type_object ) && $post_type_object->has_single ) {
 			if ( in_array( $post->post_status, array( 'pending', 'draft', 'future' ), true ) ) {
 				if ( $can_edit_post ) {
 					$preview_link    = get_preview_post_link( $post );

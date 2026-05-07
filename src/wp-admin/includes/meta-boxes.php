@@ -62,7 +62,7 @@ function post_submit_meta_box( $post, $args = array() ) {
 		</div>
 
 		<?php
-		if ( is_post_type_viewable( $post_type_object ) ) :
+		if ( is_post_type_viewable( $post_type_object ) && $post_type_object->has_single ) :
 			?>
 			<div id="preview-action">
 				<?php

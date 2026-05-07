@@ -113,7 +113,7 @@ $view_page_link_html      = '';
 
 $preview_url = get_preview_post_link( $post );
 
-$viewable = is_post_type_viewable( $post_type_object );
+$viewable = is_post_type_viewable( $post_type_object ) && $post_type_object->has_single;
 
 if ( $viewable ) {
 

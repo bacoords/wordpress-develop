@@ -37,7 +37,12 @@ class WP_Sitemaps_Posts extends WP_Sitemaps_Provider {
 		$post_types = get_post_types( array( 'public' => true ), 'objects' );
 		unset( $post_types['attachment'] );
 
-		$post_types = array_filter( $post_types, 'is_post_type_viewable' );
+		$post_types = array_filter(
+			$post_types,
+			static function ( $post_type ) {
+				return is_post_type_viewable( $post_type ) && $post_type->has_single;
+			}
+		);
 
 		/**
 		 * Filters the list of post object sub types available within the sitemap.
